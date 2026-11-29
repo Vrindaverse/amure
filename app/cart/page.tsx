@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { BagView } from '@/components/commerce/BagView'
 
 export default function CartPage() {
-  return <RoutePlaceholder title="Your bag" description="The full bag view is next in the pour." />
+  return <BagView />
 }

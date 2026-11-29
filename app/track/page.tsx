@@ -1,5 +1,10 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { TrackView } from '@/components/commerce/TrackView'
 
-export default function TrackPage() {
-  return <RoutePlaceholder title="Track an order" description="Order timelines are being prepared." />
+export default async function TrackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ order?: string }>
+}) {
+  const { order } = await searchParams
+  return <TrackView initialOrderId={order ?? ''} />
 }

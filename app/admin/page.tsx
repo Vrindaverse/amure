@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { AdminView } from '@/components/commerce/AdminView'
 
 export default function AdminPage() {
-  return <RoutePlaceholder title="Studio desk" description="The mock dashboard is next." />
+  return <AdminView />
 }

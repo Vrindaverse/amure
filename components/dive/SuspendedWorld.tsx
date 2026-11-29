@@ -128,13 +128,13 @@ export function SuspendedWorld({ lowPower, inFlow = false }: SuspendedWorldProps
       </svg>
 
       <div className="pointer-events-none absolute inset-0">
-        <p className="dive-story absolute left-[8%] top-[20%] max-w-[15ch] bg-paper/75 px-4 py-3 display text-2xl leading-tight backdrop-blur-sm md:text-4xl">
+        <p className="dive-story absolute left-[8%] top-[18%] max-w-[14ch] bg-paper/75 px-4 py-3 display text-xl leading-tight backdrop-blur-sm md:left-[8%] md:top-[20%] md:max-w-[15ch] md:text-4xl">
           Beneath the surface, colour keeps moving.
         </p>
-        <p className="dive-story absolute right-[8%] top-[46%] max-w-[16ch] bg-paper/75 px-4 py-3 display text-2xl leading-tight backdrop-blur-sm md:text-4xl">
+        <p className="dive-story absolute right-[6%] top-[45%] max-w-[15ch] bg-paper/75 px-4 py-3 display text-xl leading-tight backdrop-blur-sm md:right-[8%] md:top-[46%] md:max-w-[16ch] md:text-4xl">
           Gold leaf finds a place to rest.
         </p>
-        <p className="dive-story absolute left-[12%] top-[70%] max-w-[17ch] bg-paper/75 px-4 py-3 display text-2xl leading-tight backdrop-blur-sm md:text-4xl">
+        <p className="dive-story absolute left-[10%] top-[72%] max-w-[16ch] bg-paper/75 px-4 py-3 display text-xl leading-tight backdrop-blur-sm md:left-[12%] md:top-[70%] md:max-w-[17ch] md:text-4xl">
           A flower, held exactly where it fell.
         </p>
       </div>

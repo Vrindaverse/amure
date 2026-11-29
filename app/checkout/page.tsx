@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { CheckoutView } from '@/components/commerce/CheckoutView'
 
 export default function CheckoutPage() {
-  return <RoutePlaceholder title="Checkout" description="Address, delivery and mock payment are on the way." />
+  return <CheckoutView />
 }

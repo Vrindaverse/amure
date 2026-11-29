@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { StudioView } from '@/components/commerce/StudioView'
 
 export default function StudioPage() {
-  return <RoutePlaceholder title="Custom studio" description="Shape, size, colours and inclusions are coming together." ctaHref="/shop" />
+  return <StudioView />
 }

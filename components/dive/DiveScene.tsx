@@ -45,9 +45,10 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
         scrollTrigger: {
           trigger: rootRef.current,
           start: 'top top',
-          end: '+=640%',
-          scrub: 1,
+          end: () => `+=${window.innerWidth < 768 ? 420 : 640}%`,
+          scrub: lowPower ? 0.75 : 1,
           pin: stageRef.current,
+          pinType: 'transform',
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => setActive(Math.min(stages.length - 1, Math.floor(self.progress * stages.length))),
@@ -106,7 +107,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
     }, rootRef)
 
     return () => context.revert()
-  }, [])
+  }, [lowPower])
 
   useEffect(() => {
     const playEntrance = () => {
@@ -129,9 +130,9 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
 
   return (
     <section ref={rootRef} className="relative" aria-label="Dive into the resin">
-      <div ref={stageRef} className="relative h-screen overflow-hidden bg-paper">
+      <div ref={stageRef} className="relative h-[100svh] overflow-hidden bg-paper">
         <div ref={surfaceRef} className="absolute inset-0 grid place-items-center">
-          <p className="absolute left-5 top-28 text-xs uppercase tracking-[0.28em] text-ink/55 md:left-10 md:top-32">
+          <p className="absolute left-5 top-24 text-[10px] uppercase tracking-[0.2em] text-ink/55 md:left-10 md:top-32 md:text-xs md:tracking-[0.28em]">
             An introduction in six movements
           </p>
           <div ref={discRef} className="relative w-[min(76vw,620px)]">
@@ -148,7 +149,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
               ))}
             </h1>
           </div>
-          <p className="absolute bottom-8 left-1/2 -translate-x-1/2 text-xs uppercase tracking-[0.22em] text-ink/50">
+          <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-[0.18em] text-ink/50 md:bottom-8 md:text-xs md:tracking-[0.22em]">
             Scroll to descend
           </p>
         </div>
@@ -206,6 +207,20 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
             <p className="display mt-5 text-5xl md:text-8xl">Into the light.</p>
           </div>
         </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-14 left-5 z-[125] flex items-center gap-1.5 lg:hidden" aria-hidden="true">
+        {stages.map((stage, index) => (
+          <span
+            key={stage}
+            className={`h-1 transition-all duration-300 ${
+              active === index ? 'w-5 bg-brooklyn' : 'w-1.5 bg-ink/25'
+            }`}
+          />
+        ))}
+        <span className="ml-2 text-[10px] tabular-nums tracking-[0.14em] text-ink/45">
+          {String(active + 1).padStart(2, '0')} / {String(stages.length).padStart(2, '0')}
+        </span>
       </div>
 
       <div className="pointer-events-none fixed left-5 top-1/2 z-[125] hidden -translate-y-1/2 flex-col gap-3 lg:flex" aria-hidden="true">

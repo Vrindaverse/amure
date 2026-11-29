@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { ShopView } from '@/components/commerce/ShopView'
 
 export default function ShopPage() {
-  return <RoutePlaceholder title="The collection" description="Search, filters and quick view are being poured next." />
+  return <ShopView />
 }

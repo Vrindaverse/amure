@@ -1,5 +1,5 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { WishlistView } from '@/components/commerce/WishlistView'
 
 export default function WishlistPage() {
-  return <RoutePlaceholder title="Saved pieces" description="Your saved pieces will gather here shortly." />
+  return <WishlistView />
 }

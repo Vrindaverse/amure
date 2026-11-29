@@ -1,5 +1,6 @@
-import { RoutePlaceholder } from '@/components/RoutePlaceholder'
+import { ProductView } from '@/components/commerce/ProductView'
 
-export default function ProductPage() {
-  return <RoutePlaceholder title="Piece detail" description="Zoom, variants and reviews arrive in the next pass." />
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  return <ProductView slug={slug} />
 }
