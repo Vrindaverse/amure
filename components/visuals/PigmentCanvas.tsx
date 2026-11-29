@@ -69,18 +69,15 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
 
     let width = 0
     let height = 0
+    let background: CanvasGradient | null = null
 
     const draw = (time: number) => {
       if (width === 0 || height === 0) return
       const seconds = staticMode ? 0 : time
 
       context.clearRect(0, 0, width, height)
-      const background = context.createLinearGradient(0, 0, width, height)
-      background.addColorStop(0, '#FBF6EA')
-      background.addColorStop(0.5, '#E7CE9D')
-      background.addColorStop(1, '#CCA56B')
       context.globalAlpha = 0.92
-      context.fillStyle = background
+      if (background) context.fillStyle = background
       context.fillRect(0, 0, width, height)
 
       const pointerX = pointerRef.current.x * width
@@ -98,8 +95,9 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
               ribbon.amplitude *
               height
           if (!staticMode) {
-            const distance = Math.hypot(x - pointerX, y - pointerY)
-            const influence = Math.exp(-(distance * distance) / (width * height * 0.07))
+            const dx = x - pointerX
+            const dy = y - pointerY
+            const influence = Math.exp(-(dx * dx + dy * dy) / (width * height * 0.07))
             y += Math.sin(seconds * 0.0016 + progress * 9) * influence * 46
           }
           if (index === 0) context.moveTo(x, y)
@@ -136,11 +134,23 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      background = context.createLinearGradient(0, 0, width, height)
+      background.addColorStop(0, '#FBF6EA')
+      background.addColorStop(0.5, '#E7CE9D')
+      background.addColorStop(1, '#CCA56B')
       draw(performance.now())
     }
 
+    const isPaintable = () => {
+      if (typeof wrap.checkVisibility === 'function') {
+        return wrap.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+      }
+      const style = window.getComputedStyle(wrap)
+      return style.visibility !== 'hidden' && Number(style.opacity) > 0.01
+    }
+
     const loop = (time: number) => {
-      draw(time)
+      if (isPaintable()) draw(time)
       frameRef.current = window.requestAnimationFrame(loop)
     }
 

@@ -111,7 +111,7 @@ export function SuspendedWorld({ lowPower, inFlow = false }: SuspendedWorldProps
           ))}
         </g>
 
-        <g className="suspended-near" filter="url(#near-soft)" opacity="0.62">
+        <g className="suspended-near" filter={lowPower ? undefined : 'url(#near-soft)'} opacity="0.62">
           {data.nearBubbles.map((bubble, index) => (
             <circle key={index} cx={bubble.x} cy={bubble.y} r={bubble.r} fill="#FFF8E4" fillOpacity="0.14" stroke="#FFFDF2" strokeWidth="1.5" />
           ))}

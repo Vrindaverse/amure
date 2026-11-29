@@ -1,6 +1,4 @@
-'use client'
-
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 
 interface LinkProps {
@@ -15,17 +13,5 @@ export function MagneticLink({ href, children, className = '', ariaLabel }: Link
     <Link href={href} className={className} aria-label={ariaLabel}>
       {children}
     </Link>
-  )
-}
-
-export function MagneticButton({
-  children,
-  className = '',
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button className={className} {...props}>
-      {children}
-    </button>
   )
 }

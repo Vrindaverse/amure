@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { PageIntro } from './PageIntro'
-import { createOrder } from '@/lib/api'
+import { createOrder } from '@/lib/api/orders'
 import { useCartStore, selectCartSubtotal } from '@/lib/store/cart'
 import { useHydrated } from '@/lib/hooks/useHydrated'
 import { formatINR } from '@/lib/utils/format'

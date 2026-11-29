@@ -1,5 +1,6 @@
 'use client'
 
+import { memo } from 'react'
 import Link from 'next/link'
 import { ResinArt } from '@/components/visuals/ResinArt'
 import { useCartStore } from '@/lib/store/cart'
@@ -13,7 +14,7 @@ interface ProductCardProps {
   index?: number
 }
 
-export function ProductCard({ product, index = 0 }: ProductCardProps) {
+export const ProductCard = memo(function ProductCard({ product, index = 0 }: ProductCardProps) {
   const add = useCartStore((state) => state.add)
   const openCart = useUIStore((state) => state.openCart)
   const saved = useWishlistStore(selectWishlistHas(product.slug))
@@ -84,4 +85,4 @@ export function ProductCard({ product, index = 0 }: ProductCardProps) {
       </div>
     </article>
   )
-}
+})

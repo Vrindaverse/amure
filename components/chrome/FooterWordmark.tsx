@@ -28,6 +28,9 @@ export function FooterWordmark({ triggerRef, staticMode, coarsePointer, lowPower
   const liquidRefs = useRef<(SVGGElement | null)[]>([])
   const hoverRefs = useRef<(SVGGElement | null)[]>([])
   const ripples = useRef<Set<SVGCircleElement>>(new Set())
+  const rectRef = useRef<DOMRect | null>(null)
+  const quickXRef = useRef<((value: number) => void) | null>(null)
+  const quickYRef = useRef<((value: number) => void) | null>(null)
   const lastRipple = useRef(0)
   const glintPlayed = useRef(false)
 
@@ -98,21 +101,24 @@ export function FooterWordmark({ triggerRef, staticMode, coarsePointer, lowPower
     }
   }, [staticMode])
 
+  useEffect(() => {
+    if (staticMode || !stirRef.current) return
+    quickXRef.current = gsap.quickTo(stirRef.current, 'x', { duration: 0.8, ease: 'power3.out' })
+    quickYRef.current = gsap.quickTo(stirRef.current, 'y', { duration: 0.8, ease: 'power3.out' })
+    return () => {
+      quickXRef.current = null
+      quickYRef.current = null
+    }
+  }, [staticMode])
+
   const stir = (event: PointerEvent<SVGSVGElement>) => {
     if (staticMode || coarsePointer || !svgRef.current) return
-    const rect = svgRef.current.getBoundingClientRect()
+    const rect = rectRef.current ?? svgRef.current.getBoundingClientRect()
     const nx = (event.clientX - rect.left) / rect.width
     const ny = (event.clientY - rect.top) / rect.height
 
-    if (stirRef.current) {
-      gsap.to(stirRef.current, {
-        x: (nx - 0.5) * 18,
-        y: (ny - 0.5) * 12,
-        duration: 0.8,
-        ease: 'power3.out',
-        overwrite: 'auto',
-      })
-    }
+    quickXRef.current?.((nx - 0.5) * 18)
+    quickYRef.current?.((ny - 0.5) * 12)
 
     const now = performance.now()
     if (now - lastRipple.current < (lowPower ? 190 : 110) || !rippleLayerRef.current) return
@@ -171,6 +177,9 @@ export function FooterWordmark({ triggerRef, staticMode, coarsePointer, lowPower
         className="block w-full overflow-visible"
         role="img"
         aria-label="amure wordmark filled with liquid pigment"
+        onPointerEnter={() => {
+          rectRef.current = svgRef.current?.getBoundingClientRect() ?? null
+        }}
         onPointerMove={stir}
       >
         <defs>

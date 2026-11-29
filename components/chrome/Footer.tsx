@@ -102,7 +102,6 @@ export function Footer() {
       position: 'relative',
       zIndex: '2',
       backgroundColor: 'var(--color-paper)',
-      willChange: 'transform',
     })
 
     const context = gsap.context(() => {
@@ -114,6 +113,9 @@ export function Footer() {
             end: 'bottom bottom',
             scrub: 0.9,
             invalidateOnRefresh: true,
+            onToggle: (self) => {
+              main.style.willChange = self.isActive ? 'transform' : original.willChange
+            },
           },
         })
         .to(main, { y: () => -spacer.getBoundingClientRect().height, ease: 'none' }, 0)

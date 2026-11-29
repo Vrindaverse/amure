@@ -1,5 +1,3 @@
-'use client'
-
 import Link from 'next/link'
 import { categories } from '@/data/products'
 import type { CategorySlug } from '@/types'

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { PageIntro } from './PageIntro'
-import { getOrder, getOrders } from '@/lib/api'
+import { getOrder, getOrders } from '@/lib/api/orders'
 import { formatINR } from '@/lib/utils/format'
 import type { Order, OrderStatus } from '@/types'
 

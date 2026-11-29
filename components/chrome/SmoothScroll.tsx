@@ -2,14 +2,14 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
-import Lenis from 'lenis'
+import type Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { setLenis } from '@/lib/scroll'
 import { useDeviceProfile } from '@/lib/hooks/useDeviceProfile'
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const { ready, staticMode } = useDeviceProfile()
+  const { ready, staticMode, coarsePointer } = useDeviceProfile()
   const pathname = usePathname()
 
   useEffect(() => {
@@ -17,30 +17,40 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!ready || staticMode) return
+    if (!ready || staticMode || coarsePointer) return
 
-    const lenis = new Lenis({
-      duration: 1.15,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.15,
-      autoRaf: false,
+    let cancelled = false
+    let instance: Lenis | null = null
+    let tick: ((time: number) => void) | null = null
+
+    void import('lenis').then(({ default: LenisConstructor }) => {
+      if (cancelled) return
+
+      instance = new LenisConstructor({
+        duration: 1.15,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.15,
+        autoRaf: false,
+      })
+
+      setLenis(instance)
+      instance.on('scroll', ScrollTrigger.update)
+
+      tick = (time: number) => instance?.raf(time * 1000)
+      gsap.ticker.add(tick)
     })
 
-    setLenis(lenis)
-    lenis.on('scroll', ScrollTrigger.update)
-
-    const tick = (time: number) => lenis.raf(time * 1000)
-    gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
-
     return () => {
-      gsap.ticker.remove(tick)
-      lenis.off('scroll', ScrollTrigger.update)
-      lenis.destroy()
-      setLenis(null)
+      cancelled = true
+      if (tick) gsap.ticker.remove(tick)
+      if (instance) {
+        instance.off('scroll', ScrollTrigger.update)
+        instance.destroy()
+        setLenis(null)
+      }
     }
-  }, [ready, staticMode])
+  }, [ready, staticMode, coarsePointer])
 
   useEffect(() => {
     ScrollTrigger.refresh()

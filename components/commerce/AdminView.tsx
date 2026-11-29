@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { PageIntro } from './PageIntro'
-import { getOrders, getProducts, removeProduct, resetAdminEdits, restoreProduct, saveProduct, setOrderStatus } from '@/lib/api'
+import { getProducts, removeProduct, resetAdminEdits, restoreProduct, saveProduct } from '@/lib/api/products'
+import { getOrders, setOrderStatus } from '@/lib/api/orders'
 import { useAdminStore } from '@/lib/store/admin'
 import { formatINR } from '@/lib/utils/format'
 import type { Order, OrderStatus, Product } from '@/types'

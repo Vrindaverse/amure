@@ -28,6 +28,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
   const emergeShapeRef = useRef<HTMLDivElement>(null)
   const emergeTextRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
+  const activeRef = useRef(0)
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger)
@@ -51,7 +52,12 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
           pinType: 'transform',
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onUpdate: (self) => setActive(Math.min(stages.length - 1, Math.floor(self.progress * stages.length))),
+          onUpdate: (self) => {
+            const next = Math.min(stages.length - 1, Math.floor(self.progress * stages.length))
+            if (next === activeRef.current) return
+            activeRef.current = next
+            setActive(next)
+          },
         },
       })
 

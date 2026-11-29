@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PageIntro } from './PageIntro'
 import { ProductCard } from './ProductCard'
-import { getCategories, getProducts } from '@/lib/api'
+import { getCategories, getProducts } from '@/lib/api/products'
 import type { CategoryInfo, CategorySlug, Product } from '@/types'
 
 type Sort = 'featured' | 'price-asc' | 'price-desc' | 'rating'

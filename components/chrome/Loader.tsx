@@ -109,7 +109,7 @@ export function Loader() {
   const fadeRef = useRef<gsap.core.Animation | null>(null)
 
   useEffect(() => {
-    if (done) return
+    if (!profile.ready || done) return
 
     gsap.registerPlugin(ScrollTrigger)
     const previousHtmlOverflow = document.documentElement.style.overflow
@@ -139,12 +139,19 @@ export function Loader() {
       window.addEventListener('load', markLoad, { once: true })
     }
 
+    let lastPainted = -1
     const paint = (value: number) => {
+      if (value === lastPainted) return
+      lastPainted = value
       const percent = Math.round(value * 100)
-      if (counterRef.current) counterRef.current.textContent = `${percent}%`
-      if (reducedPctRef.current) reducedPctRef.current.textContent = `${percent}%`
-      if (barRef.current) barRef.current.style.transform = `scaleX(${value})`
-      if (reducedBarRef.current) reducedBarRef.current.style.transform = `scaleX(${value})`
+      const transform = `scaleX(${value})`
+      if (mode === 'reduced') {
+        if (reducedPctRef.current) reducedPctRef.current.textContent = `${percent}%`
+        if (reducedBarRef.current) reducedBarRef.current.style.transform = transform
+      } else {
+        if (counterRef.current) counterRef.current.textContent = `${percent}%`
+        if (barRef.current) barRef.current.style.transform = transform
+      }
       const announceStep = Math.floor(percent / 25) * 25
       if (ariaRef.current && announceStep !== lastAnnouncedRef.current) {
         lastAnnouncedRef.current = announceStep
@@ -318,13 +325,13 @@ export function Loader() {
       document.body.style.overflow = previousBodyOverflow
       skipHandlerRef.current = () => {}
     }
-  }, [done, mode])
+  }, [done, mode, profile.ready])
 
   if (done) return null
 
   return (
     <div className="fixed inset-0 z-[200] overflow-hidden" aria-label="Loading amure" aria-busy="true">
-      <div ref={bgRef} className="absolute inset-0 bg-dark">
+      <div ref={bgRef} className="absolute inset-0 bg-ink">
         <div
           ref={glowRef}
           className="absolute inset-0 opacity-0"
@@ -372,7 +379,7 @@ export function Loader() {
                 <stop offset="100%" stopColor="#FBF6EA" stopOpacity="0" />
               </linearGradient>
               <filter id="loader-soft" x="-25%" y="-25%" width="150%" height="150%">
-                <feGaussianBlur stdDeviation="18" />
+                <feGaussianBlur stdDeviation={profile.lowPower ? 10 : 18} />
               </filter>
               <clipPath id="loader-disc-clip">
                 <circle cx="500" cy="500" r="298" />

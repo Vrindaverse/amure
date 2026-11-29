@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCartStore, selectCartSubtotal } from '@/lib/store/cart'
@@ -8,7 +9,11 @@ import { useUIStore } from '@/lib/store/ui'
 import { useHydrated } from '@/lib/hooks/useHydrated'
 import { formatINR } from '@/lib/utils/format'
 import { COUPON_CODE, discountFor, totalFor } from '@/lib/utils/pricing'
-import { ResinArt } from '@/components/visuals/ResinArt'
+
+const ResinArt = dynamic(() => import('@/components/visuals/ResinArt').then((module) => module.ResinArt), {
+  ssr: false,
+  loading: () => <div className="h-24 w-24 shrink-0 rounded-lg bg-cookie/30" aria-hidden="true" />,
+})
 
 export function CartDrawer() {
   const hydrated = useHydrated()
