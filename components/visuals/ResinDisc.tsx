@@ -10,9 +10,10 @@ interface ResinDiscProps {
   className?: string
   interactive?: boolean
   lowPower?: boolean
+  crisp?: boolean
 }
 
-export function ResinDisc({ seed = 'amure-surface', className = '', interactive = false, lowPower = false }: ResinDiscProps) {
+export function ResinDisc({ seed = 'amure-surface', className = '', interactive = false, lowPower = false, crisp = false }: ResinDiscProps) {
   const ref = useRef<HTMLDivElement>(null)
   const art = useMemo(() => {
     const random = mulberry32(hashSeed(seed))
@@ -65,22 +66,22 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
       <svg viewBox="0 0 600 600" className="h-full w-full" aria-hidden="true">
         <defs>
           <radialGradient id="disc-base" cx="32%" cy="24%" r="86%">
-            <stop offset="0%" stopColor="#FFF6DE" />
-            <stop offset="40%" stopColor="#E7CE9D" />
+            <stop offset="0%" stopColor={crisp ? '#E7CE9D' : '#FFF6DE'} />
+            <stop offset="40%" stopColor={crisp ? '#94A26D' : '#E7CE9D'} />
             <stop offset="72%" stopColor="#CCA56B" />
             <stop offset="100%" stopColor="#A9735C" />
           </radialGradient>
           <linearGradient id="disc-gloss" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.75" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity={crisp ? 0.16 : 0.75} />
             <stop offset="34%" stopColor="#FFFFFF" stopOpacity="0" />
-            <stop offset="70%" stopColor="#1F1A14" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.35" />
+            <stop offset="70%" stopColor="#1F1A14" stopOpacity={crisp ? 0.06 : 0.1} />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity={crisp ? 0.12 : 0.35} />
           </linearGradient>
           <clipPath id="disc-clip">
             <circle cx="300" cy="300" r="298" />
           </clipPath>
           <filter id="disc-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation={lowPower ? 5 : 12} />
+            <feGaussianBlur stdDeviation={crisp ? 1.8 : lowPower ? 5 : 12} />
           </filter>
         </defs>
         <circle cx="300" cy="300" r="298" fill="url(#disc-base)" />
@@ -92,14 +93,19 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
                 d={ribbon.d}
                 fill="none"
                 stroke={ribbon.stroke}
-                strokeWidth={ribbon.width}
+                strokeWidth={crisp ? ribbon.width * 0.62 : ribbon.width}
                 strokeLinecap="round"
-                opacity={ribbon.opacity}
+                opacity={crisp ? Math.min(0.58, ribbon.opacity + 0.18) : ribbon.opacity}
               />
             ))}
           </g>
           {art.flakes.map((flake, index) => (
-            <polygon key={index} points={flake.points} fill={index % 3 === 0 ? '#FFF3C4' : '#E4C36D'} opacity={flake.opacity} />
+            <polygon
+              key={index}
+              points={flake.points}
+              fill={crisp ? (index % 3 === 0 ? '#E7CE9D' : '#CCA56B') : index % 3 === 0 ? '#FFF3C4' : '#E4C36D'}
+              opacity={crisp ? Math.min(0.8, flake.opacity + 0.1) : flake.opacity}
+            />
           ))}
           {art.bubbles.map((bubble, index) => (
             <circle
@@ -110,19 +116,21 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
               fill="none"
               stroke="#FFFDF3"
               strokeWidth="1.2"
-              opacity={bubble.opacity}
+              opacity={crisp ? bubble.opacity * 0.5 : bubble.opacity}
             />
           ))}
           <rect width="600" height="600" fill="url(#disc-gloss)" />
         </g>
-        <circle cx="300" cy="300" r="297" fill="none" stroke="#FFF7E5" strokeOpacity="0.65" strokeWidth="2" />
+        <circle cx="300" cy="300" r="297" fill="none" stroke="#FFF7E5" strokeOpacity={crisp ? 0.32 : 0.65} strokeWidth="2" />
         <circle cx="300" cy="300" r="282" fill="none" stroke="#1F1A14" strokeOpacity="0.12" strokeWidth="1" />
       </svg>
       <div
         className="pointer-events-none absolute inset-0 rounded-full transition-transform duration-200 ease-out"
         style={{
           background:
-            'radial-gradient(circle at 32% 24%, rgba(255,255,255,0.72), rgba(255,255,255,0) 42%)',
+            crisp
+              ? 'radial-gradient(circle at 32% 24%, rgba(255,255,255,0.18), rgba(255,255,255,0) 36%)'
+              : 'radial-gradient(circle at 32% 24%, rgba(255,255,255,0.72), rgba(255,255,255,0) 42%)',
           transform:
             'translate(calc((var(--mx) - 0.5) * 70px), calc((var(--my) - 0.5) * 70px))',
         }}

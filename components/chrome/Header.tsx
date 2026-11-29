@@ -96,18 +96,25 @@ export function Header() {
       <AnimatePresence>
         {menuOpen && (
           <motion.nav
-            className="flex flex-col gap-1 border-t border-ink/10 bg-paper px-5 pb-8 pt-4 md:hidden"
+            className="flex flex-col gap-0 border-t border-ink/10 bg-paper/98 px-5 pb-7 pt-3 shadow-lift backdrop-blur-md md:hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             aria-label="Mobile navigation"
           >
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="border-b border-ink/10 py-3 display text-3xl">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="display flex min-h-12 items-center border-b border-ink/10 py-2 text-2xl text-ink/85 transition-colors hover:text-brooklyn focus-visible:text-brooklyn"
+              >
                 {link.label}
               </Link>
             ))}
-            <MagneticLink href="/studio" className="mt-5 self-start rounded-full bg-ink px-6 py-3 text-sm text-paper">
+            <MagneticLink
+              href="/studio"
+              className="mt-5 min-h-11 rounded-full bg-ink px-6 py-3 text-center text-sm text-paper transition-colors hover:bg-brooklyn hover:text-paper focus-visible:text-paper active:text-paper"
+            >
               Start a custom piece
             </MagneticLink>
           </motion.nav>

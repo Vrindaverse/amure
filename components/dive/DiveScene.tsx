@@ -242,7 +242,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
 export function DiveScene() {
   const profile = useDeviceProfile()
 
-  if (!profile.ready || profile.staticMode) return <DiveStatic />
+  if (!profile.ready || profile.staticMode || profile.isMobile) return <DiveStatic />
 
   return <DiveAnimated lowPower={profile.lowPower} />
 }

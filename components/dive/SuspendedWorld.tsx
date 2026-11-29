@@ -82,7 +82,7 @@ export function SuspendedWorld({ lowPower, inFlow = false }: SuspendedWorldProps
   }, [lowPower])
 
   return (
-    <div className={inFlow ? 'relative h-[70vh] min-h-[420px] overflow-hidden' : 'absolute inset-0 overflow-hidden'}>
+    <div className={inFlow ? 'relative h-[46vh] min-h-[320px] overflow-hidden md:h-[70vh] md:min-h-[420px]' : 'absolute inset-0 overflow-hidden'}>
       <svg viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <filter id="near-soft" x="-30%" y="-30%" width="160%" height="160%">

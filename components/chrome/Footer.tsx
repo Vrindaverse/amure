@@ -65,10 +65,10 @@ export function Footer() {
   const spacerRef = useRef<HTMLDivElement>(null)
   const waveRef = useRef<SVGSVGElement>(null)
   const bubbleTimers = useRef<number[]>([])
-  const cinematic = reveal && profile.ready && !profile.staticMode
+  const cinematic = reveal && profile.ready && !profile.staticMode && !profile.isMobile
 
   useEffect(() => {
-    if (!profile.ready || profile.staticMode) return
+    if (!profile.ready || profile.staticMode || profile.isMobile) return
     let cancelled = false
 
     const measure = async () => {
@@ -83,7 +83,7 @@ export function Footer() {
       cancelled = true
       window.removeEventListener('resize', measure)
     }
-  }, [profile.ready, profile.staticMode])
+  }, [profile.ready, profile.staticMode, profile.isMobile])
 
   useEffect(() => {
     if (!cinematic) return
@@ -180,8 +180,10 @@ export function Footer() {
       <footer ref={footerRef} aria-label="Site footer" className="resin-dark grain relative z-0 overflow-hidden">
         <div
           ref={panelRef}
-          className={`h-[100svh] overflow-hidden ${
-            cinematic ? 'fixed inset-x-0 bottom-0 z-0' : 'relative'
+          className={`overflow-hidden ${
+            cinematic
+              ? 'fixed inset-x-0 bottom-0 z-0 h-[100svh]'
+              : 'relative py-12 md:h-[100svh] md:py-0'
           }`}
         >
           <div className="footer-vignette pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -212,27 +214,27 @@ export function Footer() {
             <ellipse cx="520" cy="42" rx="170" ry="20" fill="#FFF6DE" opacity="0.22" transform="rotate(-4 520 42)" />
           </svg>
 
-          <div className="relative z-10 mx-auto flex h-full max-w-[1500px] flex-col justify-between px-5 pb-6 pt-20 md:px-10 md:pb-8 md:pt-24">
+          <div className="relative z-10 mx-auto flex max-w-[1500px] flex-col gap-8 px-5 md:h-full md:justify-between md:gap-0 md:px-10 md:pb-8 md:pt-24">
             <div>
-              <p className="text-xs uppercase tracking-[0.28em] text-paper/60">The last pour</p>
-              <h2 className="display mt-4 max-w-lg text-4xl md:mt-5 md:text-6xl">Take a piece home.</h2>
-              <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-paper/60 md:text-xs md:tracking-[0.28em]">The last pour</p>
+              <h2 className="display mt-3 max-w-lg text-3xl md:mt-5 md:text-6xl">Take a piece home.</h2>
+              <div className="mt-5 flex flex-wrap gap-3 md:mt-8">
                 <MagneticLink
                   href="/shop"
-                  className="rounded-full bg-cookie px-6 py-3 text-sm on-accent transition-transform hover:scale-[1.03]"
+                  className="rounded-full bg-cookie px-6 py-2.5 text-sm on-accent transition-transform hover:scale-[1.03] md:py-3"
                 >
                   Shop now
                 </MagneticLink>
                 <MagneticLink
                   href="/studio"
-                  className="rounded-full border border-paper/30 px-6 py-3 text-sm text-paper transition-colors hover:border-cookie hover:text-cookie"
+                  className="rounded-full border border-paper/30 px-6 py-2.5 text-sm text-paper transition-colors hover:border-cookie hover:text-cookie md:py-3"
                 >
                   Design your own
                 </MagneticLink>
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="hidden md:block md:mt-6">
               <FooterWordmark
                 key={cinematic ? 'revealed' : 'static'}
                 triggerRef={triggerRef}
@@ -242,7 +244,7 @@ export function Footer() {
               />
             </div>
 
-            <div className="footer-marquee relative mt-5 overflow-hidden border-y border-paper/12 py-3" aria-hidden="true">
+            <div className="footer-marquee relative mt-5 hidden overflow-hidden border-y border-paper/12 py-3 md:block" aria-hidden="true">
               <div className="footer-marquee-track flex w-max">
                 {Array.from({ length: 4 }, (_, index) => (
                   <span key={index} className="display whitespace-nowrap px-8 text-xl text-paper/70 md:text-2xl">
@@ -253,8 +255,8 @@ export function Footer() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-paper/12 pt-4 text-xs text-paper/60">
-              <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-paper/12 pt-3 text-[11px] text-paper/60 md:gap-x-5 md:pt-4 md:text-xs">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 {socials.map((social) => (
                   <button
                     key={social}
@@ -266,14 +268,14 @@ export function Footer() {
                     {social}
                   </button>
                 ))}
-                <span className="text-paper/40" role="status">
+                <span className="hidden text-paper/40 sm:inline" role="status">
                   {socialMessage}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={backToSurface}
-                className="ml-auto shrink-0 rounded-full border border-paper/25 px-5 py-2.5 text-paper transition-colors hover:border-cookie hover:text-cookie"
+                className="ml-auto shrink-0 rounded-full border border-paper/25 px-4 py-2 text-paper transition-colors hover:border-cookie hover:text-cookie md:px-5 md:py-2.5"
               >
                 Back to the surface
               </button>
@@ -281,8 +283,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="resin-dark grain relative z-10 border-t border-paper/10 px-5 py-16 md:px-10 md:py-24">
-          <div className="mx-auto grid max-w-[1500px] gap-10 lg:grid-cols-[1.15fr_2fr] lg:items-start">
+        <div className="resin-dark grain relative z-10 border-t border-paper/10 px-5 py-10 md:px-10 md:py-24">
+          <div className="mx-auto grid max-w-[1500px] gap-8 md:gap-10 lg:grid-cols-[1.15fr_2fr] lg:items-start">
             <form onSubmit={subscribe}>
               <p className="text-xs uppercase tracking-[0.18em] text-paper/55">Notes from the studio</p>
               <div className="mt-3 flex flex-col gap-3 sm:flex-row">
@@ -332,13 +334,13 @@ export function Footer() {
               </div>
             </form>
 
-            <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-4 md:gap-x-6 md:gap-y-8">
               {groups.map((group) => (
                 <div key={group.title}>
-                  <p className="text-xs uppercase tracking-[0.18em] text-paper/50">{group.title}</p>
-                  <ul className="mt-4 space-y-2.5 text-sm text-paper/80">
-                    {group.links.map((link) => (
-                      <li key={`${group.title}-${link.label}`}>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-paper/50 md:text-xs md:tracking-[0.18em]">{group.title}</p>
+                  <ul className="mt-3 space-y-2 text-xs text-paper/80 md:mt-4 md:space-y-2.5 md:text-sm">
+                    {group.links.map((link, index) => (
+                      <li key={`${group.title}-${link.label}`} className={index > 2 ? 'hidden sm:block' : ''}>
                         <Link href={link.href} className="transition-colors hover:text-cookie">
                           {link.label}
                         </Link>
@@ -350,7 +352,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mx-auto mt-12 flex max-w-[1500px] flex-col gap-3 border-t border-paper/12 pt-5 text-xs text-paper/60 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mx-auto mt-8 flex max-w-[1500px] flex-col gap-2 border-t border-paper/12 pt-4 text-[11px] text-paper/60 md:mt-12 md:gap-3 md:pt-5 md:text-xs sm:flex-row sm:items-center sm:justify-between">
             <p id="care-tips" className="max-w-[32ch] text-paper/55">
               Care: wipe with a soft dry cloth and keep out of direct sun.
             </p>
