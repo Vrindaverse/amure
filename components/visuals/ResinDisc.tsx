@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { hashSeed, mulberry32 } from '@/lib/utils/format'
 
 const colours = ['#94A26D', '#E7CE9D', '#CCA56B', '#A9735C']
@@ -15,6 +15,9 @@ interface ResinDiscProps {
 
 export function ResinDisc({ seed = 'amure-surface', className = '', interactive = false, lowPower = false, crisp = false }: ResinDiscProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const rectRef = useRef<DOMRect | null>(null)
+  const frameRef = useRef(0)
+  const pendingRef = useRef({ x: 0.5, y: 0.5 })
   const art = useMemo(() => {
     const random = mulberry32(hashSeed(seed))
     return {
@@ -42,17 +45,44 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
     }
   }, [lowPower, seed])
 
+  useEffect(
+    () => () => {
+      if (frameRef.current !== 0) window.cancelAnimationFrame(frameRef.current)
+    },
+    [],
+  )
+
+  const queuePointer = () => {
+    if (frameRef.current !== 0) return
+    frameRef.current = window.requestAnimationFrame(() => {
+      frameRef.current = 0
+      const node = ref.current
+      if (!node) return
+      node.style.setProperty('--mx', pendingRef.current.x.toFixed(3))
+      node.style.setProperty('--my', pendingRef.current.y.toFixed(3))
+    })
+  }
+
+  const enter = () => {
+    if (!interactive) return
+    rectRef.current = ref.current?.getBoundingClientRect() ?? null
+  }
+
   const move = (event: PointerEvent<HTMLDivElement>) => {
     if (!interactive || !ref.current || event.pointerType === 'touch') return
-    const rect = ref.current.getBoundingClientRect()
-    ref.current.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width).toFixed(3))
-    ref.current.style.setProperty('--my', ((event.clientY - rect.top) / rect.height).toFixed(3))
+    const rect = rectRef.current ?? ref.current.getBoundingClientRect()
+    if (rect.width === 0 || rect.height === 0) return
+    pendingRef.current = {
+      x: Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+      y: Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)),
+    }
+    queuePointer()
   }
 
   const leave = () => {
-    if (!ref.current) return
-    ref.current.style.setProperty('--mx', '0.5')
-    ref.current.style.setProperty('--my', '0.5')
+    rectRef.current = null
+    pendingRef.current = { x: 0.5, y: 0.5 }
+    queuePointer()
   }
 
   return (
@@ -60,6 +90,7 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
       ref={ref}
       className={`relative aspect-square overflow-hidden rounded-full ${className}`}
       style={{ '--mx': 0.5, '--my': 0.5 } as CSSProperties}
+      onPointerEnter={enter}
       onPointerMove={move}
       onPointerLeave={leave}
     >
@@ -80,16 +111,32 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
           <clipPath id="disc-clip">
             <circle cx="300" cy="300" r="298" />
           </clipPath>
-          <filter id="disc-blur" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation={crisp ? 1.8 : lowPower ? 5 : 12} />
-          </filter>
         </defs>
         <circle cx="300" cy="300" r="298" fill="url(#disc-base)" />
         <g clipPath="url(#disc-clip)">
-          <g filter="url(#disc-blur)">
-            {art.ribbons.map((ribbon, index) => (
+          {art.ribbons.map((ribbon, index) => (
+            <g key={index}>
+              {!crisp && (
+                <>
+                  <path
+                    d={ribbon.d}
+                    fill="none"
+                    stroke={ribbon.stroke}
+                    strokeWidth={ribbon.width * 1.65}
+                    strokeLinecap="round"
+                    opacity={ribbon.opacity * 0.12}
+                  />
+                  <path
+                    d={ribbon.d}
+                    fill="none"
+                    stroke={ribbon.stroke}
+                    strokeWidth={ribbon.width * 1.22}
+                    strokeLinecap="round"
+                    opacity={ribbon.opacity * 0.2}
+                  />
+                </>
+              )}
               <path
-                key={index}
                 d={ribbon.d}
                 fill="none"
                 stroke={ribbon.stroke}
@@ -97,8 +144,8 @@ export function ResinDisc({ seed = 'amure-surface', className = '', interactive 
                 strokeLinecap="round"
                 opacity={crisp ? Math.min(0.58, ribbon.opacity + 0.18) : ribbon.opacity}
               />
-            ))}
-          </g>
+            </g>
+          ))}
           {art.flakes.map((flake, index) => (
             <polygon
               key={index}

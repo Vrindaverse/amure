@@ -8,6 +8,7 @@ const colours = ['#94A26D', '#E7CE9D', '#CCA56B', '#A9735C']
 interface PigmentCanvasProps {
   lowPower: boolean
   staticMode: boolean
+  running?: boolean
   className?: string
 }
 
@@ -29,16 +30,19 @@ interface Bubble {
   opacity: number
 }
 
-export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentCanvasProps) {
+export function PigmentCanvas({ lowPower, staticMode, running = true, className = '' }: PigmentCanvasProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pointerRef = useRef({ x: 0.5, y: 0.5 })
   const frameRef = useRef(0)
   const visibleRef = useRef(true)
+  const runningRef = useRef(running)
+  const startRef = useRef<() => void>(() => {})
+  const stopRef = useRef<() => void>(() => {})
 
   const ribbons = useMemo<Ribbon[]>(() => {
     const random = mulberry32(hashSeed('amure-pigment'))
-    return Array.from({ length: lowPower ? 6 : 13 }, (_, index) => ({
+    return Array.from({ length: lowPower ? 5 : 10 }, (_, index) => ({
       y: 0.1 + random() * 0.8,
       amplitude: 0.04 + random() * 0.14,
       frequency: 1.2 + random() * 2.6,
@@ -69,6 +73,7 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
 
     let width = 0
     let height = 0
+    let lastDraw = 0
     let background: CanvasGradient | null = null
 
     const draw = (time: number) => {
@@ -85,7 +90,7 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
 
       ribbons.forEach((ribbon) => {
         context.beginPath()
-        const steps = lowPower ? 48 : 84
+        const steps = lowPower ? 40 : 64
         for (let index = 0; index <= steps; index += 1) {
           const progress = index / steps
           const x = progress * width
@@ -128,7 +133,7 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
       const rect = wrap.getBoundingClientRect()
       width = rect.width
       height = rect.height
-      const ratio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2)
+      const ratio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.25 : 1.5)
       canvas.width = Math.max(1, Math.floor(width * ratio))
       canvas.height = Math.max(1, Math.floor(height * ratio))
       canvas.style.width = `${width}px`
@@ -149,13 +154,18 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
       return style.visibility !== 'hidden' && Number(style.opacity) > 0.01
     }
 
+    const frameInterval = lowPower ? 1000 / 24 : 1000 / 30
+
     const loop = (time: number) => {
-      if (isPaintable()) draw(time)
+      if (time - lastDraw >= frameInterval && isPaintable()) {
+        draw(time)
+        lastDraw = time
+      }
       frameRef.current = window.requestAnimationFrame(loop)
     }
 
     const start = () => {
-      if (staticMode || frameRef.current !== 0 || !visibleRef.current) return
+      if (staticMode || !runningRef.current || frameRef.current !== 0 || !visibleRef.current) return
       frameRef.current = window.requestAnimationFrame(loop)
     }
 
@@ -164,6 +174,9 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
       window.cancelAnimationFrame(frameRef.current)
       frameRef.current = 0
     }
+
+    startRef.current = start
+    stopRef.current = stop
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -188,11 +201,19 @@ export function PigmentCanvas({ lowPower, staticMode, className = '' }: PigmentC
 
     return () => {
       stop()
+      startRef.current = () => {}
+      stopRef.current = () => {}
       observer.disconnect()
       resizeObserver.disconnect()
       document.removeEventListener('visibilitychange', visibility)
     }
   }, [bubbles, lowPower, ribbons, staticMode])
+
+  useEffect(() => {
+    runningRef.current = running
+    if (running) startRef.current()
+    else stopRef.current()
+  }, [running])
 
   const move = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()

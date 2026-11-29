@@ -11,7 +11,17 @@ import { CoreCollections } from './CoreCollections'
 import { DiveStatic } from './DiveStatic'
 
 const stages = ['Surface', 'Breach', 'Pigment', 'Suspended', 'Core', 'Emerge']
+const stageStarts = [0, 0.9, 2.7, 3.9, 5.6, 7.1]
+const pigmentStage = 2
 const letters = ['a', 'm', 'u', 'r', 'e']
+
+function stageAt(time: number) {
+  let stage = 0
+  for (let index = 1; index < stageStarts.length; index += 1) {
+    if (time >= stageStarts[index]) stage = index
+  }
+  return stage
+}
 
 function DiveAnimated({ lowPower }: { lowPower: boolean }) {
   const rootRef = useRef<HTMLElement>(null)
@@ -37,7 +47,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
       gsap.set([breachRef.current, pigmentRef.current, suspendedRef.current, coreRef.current], {
         autoAlpha: 0,
       })
-      gsap.set(maskRef.current, { clipPath: 'circle(0% at 50% 50%)' })
+      gsap.set(maskRef.current, { scale: 0.05, transformOrigin: '50% 50%' })
       gsap.set(emergeShapeRef.current, { autoAlpha: 0, scale: 0.2 })
       gsap.set(emergeTextRef.current, { autoAlpha: 0 })
 
@@ -47,13 +57,14 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
           trigger: rootRef.current,
           start: 'top top',
           end: () => `+=${window.innerWidth < 768 ? 420 : 640}%`,
-          scrub: lowPower ? 0.75 : 1,
+          scrub: lowPower ? 0.55 : 0.75,
           pin: stageRef.current,
           pinType: 'transform',
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
-            const next = Math.min(stages.length - 1, Math.floor(self.progress * stages.length))
+            const duration = self.animation?.duration() ?? stageStarts[stageStarts.length - 1] + 1.5
+            const next = stageAt(self.progress * duration)
             if (next === activeRef.current) return
             activeRef.current = next
             setActive(next)
@@ -66,7 +77,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
       timeline
         .addLabel('surface', 0)
         .to(discRef.current, { scale: 1.12, rotate: 3, duration: 0.7 }, 'surface')
-        .to(headlineRef.current, { letterSpacing: '0.01em', duration: 0.7 }, 'surface')
+        .to(headlineRef.current, { scale: 1.02, transformOrigin: '50% 50%', duration: 0.7 }, 'surface')
 
         .addLabel('breach', 0.9)
         .fromTo(breachRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 'breach')
@@ -84,7 +95,7 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
           },
           'breach+=0.1',
         )
-        .to(maskRef.current, { clipPath: 'circle(150% at 50% 50%)', duration: 1.3, ease: 'power2.inOut' }, 'breach+=0.2')
+        .to(maskRef.current, { scale: 1, duration: 1.3, ease: 'power2.inOut' }, 'breach+=0.2')
         .to(rippleRef.current, { scale: 3.4, autoAlpha: 0, duration: 1.3, ease: 'power2.out' }, 'breach+=0.2')
 
         .addLabel('pigment', 2.7)
@@ -176,19 +187,20 @@ function DiveAnimated({ lowPower }: { lowPower: boolean }) {
               ))}
             </svg>
           </div>
-          <div
-            ref={maskRef}
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 50%, rgba(251,246,234,0) 34%, rgba(251,246,234,0.82) 68%, rgba(31,26,20,0.18) 100%)',
-            }}
-            aria-hidden="true"
-          />
+          <div className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden" aria-hidden="true">
+            <div
+              ref={maskRef}
+              className="h-[220vmax] w-[220vmax] rounded-full"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 50%, rgba(251,246,234,0) 34%, rgba(251,246,234,0.82) 68%, rgba(31,26,20,0.18) 100%)',
+              }}
+            />
+          </div>
         </div>
 
         <div ref={pigmentRef} className="absolute inset-0">
-          <PigmentCanvas lowPower={lowPower} staticMode={false} />
+          <PigmentCanvas lowPower={lowPower} staticMode={false} running={active === pigmentStage} />
           <div className="absolute inset-0 grid place-items-center">
             <p className="bg-ink/85 px-6 py-4 text-center display text-3xl text-paper md:text-6xl">
               Pigment remembers every movement.

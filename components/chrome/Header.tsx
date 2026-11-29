@@ -7,7 +7,10 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useCartStore, selectCartCount } from '@/lib/store/cart'
 import { useUIStore } from '@/lib/store/ui'
 import { useHydrated } from '@/lib/hooks/useHydrated'
+import { useDeviceProfile } from '@/lib/hooks/useDeviceProfile'
 import { MagneticLink } from './Magnetic'
+
+const navEase = [0.22, 1, 0.36, 1] as const
 
 const links = [
   { href: '/shop', label: 'Shop' },
@@ -19,6 +22,7 @@ const links = [
 
 export function Header() {
   const hydrated = useHydrated()
+  const { staticMode } = useDeviceProfile()
   const pathname = usePathname()
   const count = useCartStore(selectCartCount)
   const { openCart, menuOpen, toggleMenu, closeMenu } = useUIStore()
@@ -111,9 +115,10 @@ export function Header() {
         {menuOpen && (
           <motion.nav
             className="flex flex-col gap-0 border-t border-ink/10 bg-paper/98 px-5 pb-7 pt-3 shadow-lift backdrop-blur-md md:hidden"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }}
+            animate={{ clipPath: 'inset(0 0 0% 0)', opacity: 1 }}
+            exit={{ clipPath: 'inset(0 0 100% 0)', opacity: 0 }}
+            transition={staticMode ? { duration: 0 } : { duration: 0.28, ease: navEase }}
             aria-label="Mobile navigation"
           >
             {links.map((link) => (
