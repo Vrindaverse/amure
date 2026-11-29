@@ -1,0 +1,141 @@
+'use client'
+
+import { useMemo, useRef, type CSSProperties, type PointerEvent } from 'react'
+import { hashSeed, mulberry32 } from '@/lib/utils/format'
+
+const colours = ['#94A26D', '#E7CE9D', '#CCA56B', '#A9735C']
+
+interface ResinDiscProps {
+  seed?: string
+  className?: string
+  interactive?: boolean
+  lowPower?: boolean
+}
+
+export function ResinDisc({ seed = 'amure-surface', className = '', interactive = false, lowPower = false }: ResinDiscProps) {
+  const ref = useRef<HTMLDivElement>(null)
+  const art = useMemo(() => {
+    const random = mulberry32(hashSeed(seed))
+    return {
+      ribbons: Array.from({ length: lowPower ? 4 : 8 }, (_, index) => ({
+        d: `M ${40 + random() * 120} ${80 + random() * 400} C ${180 + random() * 120} ${60 + random() * 220}, ${320 + random() * 140} ${320 + random() * 180}, ${520 + random() * 60} ${100 + random() * 380}`,
+        stroke: colours[index % colours.length],
+        width: 18 + random() * 38,
+        opacity: 0.16 + random() * 0.24,
+      })),
+      bubbles: Array.from({ length: lowPower ? 12 : 28 }, () => ({
+        cx: 70 + random() * 460,
+        cy: 70 + random() * 460,
+        r: 2 + random() * 8,
+        opacity: 0.2 + random() * 0.5,
+      })),
+      flakes: Array.from({ length: lowPower ? 10 : 22 }, () => {
+        const x = 70 + random() * 460
+        const y = 70 + random() * 460
+        const size = 3 + random() * 10
+        return {
+          points: `${x},${y} ${x + size},${y - size * 0.5} ${x + size * 0.6},${y + size * 0.7} ${x - size * 0.4},${y + size * 0.2}`,
+          opacity: 0.4 + random() * 0.5,
+        }
+      }),
+    }
+  }, [lowPower, seed])
+
+  const move = (event: PointerEvent<HTMLDivElement>) => {
+    if (!interactive || !ref.current || event.pointerType === 'touch') return
+    const rect = ref.current.getBoundingClientRect()
+    ref.current.style.setProperty('--mx', ((event.clientX - rect.left) / rect.width).toFixed(3))
+    ref.current.style.setProperty('--my', ((event.clientY - rect.top) / rect.height).toFixed(3))
+  }
+
+  const leave = () => {
+    if (!ref.current) return
+    ref.current.style.setProperty('--mx', '0.5')
+    ref.current.style.setProperty('--my', '0.5')
+  }
+
+  return (
+    <div
+      ref={ref}
+      className={`relative aspect-square overflow-hidden rounded-full ${className}`}
+      style={{ '--mx': 0.5, '--my': 0.5 } as CSSProperties}
+      onPointerMove={move}
+      onPointerLeave={leave}
+    >
+      <svg viewBox="0 0 600 600" className="h-full w-full" aria-hidden="true">
+        <defs>
+          <radialGradient id="disc-base" cx="32%" cy="24%" r="86%">
+            <stop offset="0%" stopColor="#FFF6DE" />
+            <stop offset="40%" stopColor="#E7CE9D" />
+            <stop offset="72%" stopColor="#CCA56B" />
+            <stop offset="100%" stopColor="#A9735C" />
+          </radialGradient>
+          <linearGradient id="disc-gloss" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.75" />
+            <stop offset="34%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="70%" stopColor="#1F1A14" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.35" />
+          </linearGradient>
+          <clipPath id="disc-clip">
+            <circle cx="300" cy="300" r="298" />
+          </clipPath>
+          <filter id="disc-blur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation={lowPower ? 5 : 12} />
+          </filter>
+        </defs>
+        <circle cx="300" cy="300" r="298" fill="url(#disc-base)" />
+        <g clipPath="url(#disc-clip)">
+          <g filter="url(#disc-blur)">
+            {art.ribbons.map((ribbon, index) => (
+              <path
+                key={index}
+                d={ribbon.d}
+                fill="none"
+                stroke={ribbon.stroke}
+                strokeWidth={ribbon.width}
+                strokeLinecap="round"
+                opacity={ribbon.opacity}
+              />
+            ))}
+          </g>
+          {art.flakes.map((flake, index) => (
+            <polygon key={index} points={flake.points} fill={index % 3 === 0 ? '#FFF3C4' : '#E4C36D'} opacity={flake.opacity} />
+          ))}
+          {art.bubbles.map((bubble, index) => (
+            <circle
+              key={index}
+              cx={bubble.cx}
+              cy={bubble.cy}
+              r={bubble.r}
+              fill="none"
+              stroke="#FFFDF3"
+              strokeWidth="1.2"
+              opacity={bubble.opacity}
+            />
+          ))}
+          <rect width="600" height="600" fill="url(#disc-gloss)" />
+        </g>
+        <circle cx="300" cy="300" r="297" fill="none" stroke="#FFF7E5" strokeOpacity="0.65" strokeWidth="2" />
+        <circle cx="300" cy="300" r="282" fill="none" stroke="#1F1A14" strokeOpacity="0.12" strokeWidth="1" />
+      </svg>
+      <div
+        className="pointer-events-none absolute inset-0 rounded-full transition-transform duration-200 ease-out"
+        style={{
+          background:
+            'radial-gradient(circle at 32% 24%, rgba(255,255,255,0.72), rgba(255,255,255,0) 42%)',
+          transform:
+            'translate(calc((var(--mx) - 0.5) * 70px), calc((var(--my) - 0.5) * 70px))',
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 rounded-full mix-blend-multiply transition-transform duration-300 ease-out"
+        style={{
+          background:
+            'radial-gradient(circle at 72% 78%, rgba(31,26,20,0.22), rgba(31,26,20,0) 45%)',
+          transform:
+            'translate(calc((var(--mx) - 0.5) * -40px), calc((var(--my) - 0.5) * -40px))',
+        }}
+      />
+    </div>
+  )
+}
